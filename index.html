@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Arte della Pizza – Menütafel (Eisenach)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="ofen"] {
+      --board: #0b0706; --board-deep: #060403; --glow: rgba(190, 28, 36, 0.38); --glow2: rgba(255, 140, 60, 0.10);
+      --paper: #f7f1ea; --muted: #b9aca4; --line: rgba(247, 241, 234, 0.14);
+      --accent: #d3232c; --num: #ff8a6e; --gold: #f0c36a;
+    }
+    [data-theme="wine"] {
+      --board: #2a0f15; --board-deep: #1b080c; --glow: rgba(255, 90, 70, 0.26); --glow2: rgba(255, 200, 120, 0.08);
+      --paper: #f7eee6; --muted: #dbbcbc; --line: rgba(247, 238, 230, 0.16);
+      --accent: #e0382f; --num: #ff9c7a; --gold: #efc86f;
+    }
+    [data-theme="basil"] {
+      --board: #0d2619; --board-deep: #081a11; --glow: rgba(60, 170, 100, 0.28); --glow2: rgba(240, 200, 100, 0.08);
+      --paper: #f4eee1; --muted: #b3c2b0; --line: rgba(244, 238, 225, 0.16);
+      --accent: #d3412a; --num: #ff8a70; --gold: #e8c56d;
+    }
+    [data-theme="navy"] {
+      --board: #0c1a33; --board-deep: #07101f; --glow: rgba(70, 120, 230, 0.30); --glow2: rgba(255, 170, 110, 0.08);
+      --paper: #f2f5fa; --muted: #b4c0d8; --line: rgba(242, 245, 250, 0.16);
+      --accent: #e0452f; --num: #ff9a80; --gold: #f0c96a;
+    }
+    :root {
+      --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: clamp(14px, 1.04vw, 26px); }
+    body {
+      margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+      background:
+        radial-gradient(70% 60% at 6% 108%, var(--glow), transparent 70%),
+        radial-gradient(50% 55% at 78% 30%, var(--glow2), transparent 70%),
+        var(--board);
+      color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      position: relative; z-index: 5; display: flex; align-items: center; gap: 1.4rem;
+      padding: 0.6rem 1.6rem; border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, 0.35);
+    }
+    .brand-name { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.35rem; white-space: nowrap; }
+    .tabs { flex: 1; min-width: 0; display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; justify-content: center; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .cat {
+      cursor: pointer; background: transparent; border: 0; border-bottom: 3px solid transparent;
+      padding: 0.45rem 0.85rem; font-size: 0.86rem; font-weight: 500; color: var(--muted); white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .cat:hover { color: var(--paper); }
+    .cat[aria-current="true"] { color: var(--paper); font-weight: 700; border-bottom-color: var(--accent); }
+    .controls { display: flex; gap: 0.4rem; flex-shrink: 0; }
+    .btn {
+      cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 999px;
+      padding: 0.28rem 0.85rem; font-size: 0.76rem; font-weight: 500; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); }
+    .progress { position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: var(--accent); }
+
+    /* ---------- Scene: list left, hero right ---------- */
+    .scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    .view { position: absolute; inset: 0; }
+    .view.enter .panel { animation: reveal 0.5s ease-out both; }
+    @keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+
+    .panel {
+      position: relative; z-index: 2; height: 100%; width: 100%;
+      display: flex; flex-direction: column; justify-content: center; padding: 1.2rem 3.2rem;
+    }
+    .head { margin-bottom: 1.1rem; }
+    .title { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 2.6rem; line-height: 1.05; letter-spacing: -0.01em; }
+    .subtitle { margin: 0.4rem 0 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1rem; color: var(--muted); }
+    .range { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    .range strong { color: var(--paper); font-weight: 700; }
+    .dots { display: inline-flex; gap: 0.3rem; margin-left: 0.7rem; vertical-align: middle; }
+    .dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid var(--muted); }
+    .dots i.on { background: var(--accent); border-color: var(--accent); }
+
+    .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; column-gap: 4.5rem; }
+    .row {
+      display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 7.5em; align-items: center; column-gap: 0.6em;
+      padding: calc(var(--s, 1) * 0.55rem) 0; font-size: calc(var(--s, 1) * 1rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .row:last-child { border-bottom: 0; }
+    .no { font-size: 0.78em; font-weight: 700; color: var(--num); font-variant-numeric: tabular-nums; }
+    .txt { min-width: 0; }
+    .name { display: block; font-size: 1.4em; font-weight: 600; line-height: 1.15; color: #ece4dd; transform-origin: left center; transition: transform 0.4s ease, color 0.3s; }
+    .desc { display: block; margin-top: 0.25em; font-size: 0.78em; color: var(--muted); line-height: 1.3; }
+    .price { justify-self: end; text-align: right; font-weight: 700; font-size: 1.3em; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0.15em 0.55em; border-radius: 0.25em; background: transparent; color: #ece4dd; transition: background 0.3s, color 0.3s; }
+    .price small { display: block; font-size: 0.62em; font-weight: 500; line-height: 1.4; }
+    .price small:first-child { display: inline; }
+    .row.on .name { transform: scale(1.1); color: #fff; }
+    .row.on .price { background: var(--accent); color: #fff; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.45); }
+
+
+    /* ---------- Footer ---------- */
+    .stripe { height: 3px; background: linear-gradient(90deg, #2f9e5b 0 33.33%, #f4eee1 33.33% 66.66%, #e03a2f 66.66% 100%); }
+    .foot {
+      position: relative; z-index: 5; display: grid; grid-template-columns: 1.05fr 1fr 1.7fr; gap: 2rem; align-items: center;
+      padding: 0.6rem 1.6rem; background: rgba(0, 0, 0, 0.5); border-top: 1px solid var(--line); font-size: 0.78rem; line-height: 1.4;
+    }
+    .foot b { color: var(--paper); }
+    .foot .k { color: var(--muted); }
+    .foot .tel { color: var(--gold); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+    .hours-top { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.2rem; font-weight: 700; }
+    .status { font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .status.open { color: #8ee6a8; border-color: rgba(142, 230, 168, 0.5); }
+    .status.closed { color: #ff9c8a; border-color: rgba(255, 156, 138, 0.5); }
+    .hours { display: grid; grid-template-columns: repeat(5, auto); gap: 0.1rem 1.2rem; justify-content: start; }
+    .hours span { display: block; }
+    .hours .d { color: var(--muted); font-size: 0.7rem; }
+    .hours .t { font-weight: 700; }
+    .hours .off { color: #ff9c8a; }
+
+    .toast {
+      position: fixed; right: 1.2rem; bottom: 5.5rem; z-index: 20; display: none;
+      background: var(--board-deep); border: 1px solid var(--gold); color: var(--paper);
+      padding: 0.6rem 1rem; border-radius: 0.6rem; font-size: 0.85rem;
+    }
+    .toast.show { display: block; }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 960px) {
+      html { font-size: 16px; }
+      body { height: auto; min-height: 100dvh; overflow: auto; }
+      .topbar { flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem; }
+      .tabs { order: 3; flex-basis: 100%; justify-content: flex-start; }
+      .scene { overflow: visible; }
+      .view { position: static; display: flex; flex-direction: column; }
+      .panel { width: 100%; min-width: 0; padding: 1.2rem 1rem; }
+      .row { grid-template-columns: 2em minmax(0, 1fr) auto; }
+      .list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+      .foot { grid-template-columns: 1fr; gap: 0.8rem; }
+      .hours { grid-template-columns: repeat(3, auto); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .view.enter .panel { animation: none; }
+      .name, .price { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <span class="brand-name">L'Arte della Pizza</span>
+    <nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
+    <div class="controls">
+      <button class="btn" onclick="nextTheme()" title="Hintergrundfarbe wechseln (Taste T)">Farbe</button>
+      <button class="btn" id="autoBtn" onclick="toggleAutoCycle()">Pause</button>
+      <button class="btn" onclick="toggleFullscreen()">Vollbild</button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <main class="scene"><div class="view" id="view"></div></main>
+
+  <div class="stripe"></div>
+  <footer class="foot">
+    <div>
+      <b>Georgenstraße 40, 99817 Eisenach</b><br />
+      <span class="k">Bestellen:</span> <a class="tel" href="tel:036918539724">03691 8539724</a>
+    </div>
+    <div>
+      <b>Lieferung in Eisenach ab 15 € kostenlos</b><br />
+      <span class="k">über Lieferando und direkt, außerhalb auf Anfrage</span>
+    </div>
+    <div>
+      <div class="hours-top">Öffnungszeiten <span class="status" id="status"></span></div>
+      <div class="hours">
+        <span><span class="d">Mo</span><span class="t">12:00–00:00</span></span>
+        <span><span class="d">Di</span><span class="t off">Ruhetag</span></span>
+        <span><span class="d">Mi</span><span class="t">12:00–00:00</span></span>
+        <span><span class="d">Do–Sa</span><span class="t">12:00–02:00</span></span>
+        <span><span class="d">So &amp; Feiertage</span><span class="t">14:00–00:00</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // =========================================================================
+    // MENÜDATEN
+    // =========================================================================
+    const MENU_DATA = {
+      yufkaAndRollen: [
+        { num: '01', name: 'Schawarma-Roll', desc: 'Hähnchenfleisch, Soße, Sauergurke', price: '6,00 €' },
+        { num: '02', name: 'Schawarma-Roll (Lamm)', desc: 'Lammfleisch, Soße, gemischtes Gemüse', price: '8,50 €' },
+        { num: '03', name: 'Pom-Roll', desc: 'Pommes frites, Knoblauchsauce, eingelegte Gurken', price: '7,00 €' },
+        { num: '04', name: 'Vegetarische Dönerrolle', desc: 'Soße, gemischter Salat', price: '5,50 €' },
+        { num: '05', name: 'Falafelrolle', desc: 'Soße, gemischtes Gemüse', price: '7,00 €' },
+        { num: '06', name: 'Chicken Nuggets Rolle', desc: 'Soße, gemischter Salat', price: '7,00 €' },
+      ],
+
+      tellergerichte: [
+        { num: '07', name: 'Schawarma-Teller (Hähnchen)', desc: 'gemischtes Gemüse, Soße', price: '10,00 €' },
+        { num: '08', name: 'Schawarma-Teller (Lamm)', desc: 'gemischtes Gemüse, Soße', price: '12,50 €' },
+        { num: '09', name: 'Chicken-Teller', desc: '9 Stk. Chicken Nuggets, gemischter Salat, Soße', price: '10,00 €' },
+        { num: '10', name: 'Chili-Cheese-Teller', desc: 'gemischter Salat, Soße', price: '9,00 €' },
+        { num: '11', name: 'Mozzarella-Sticks-Teller', desc: 'gemischter Salat, Soße', price: '9,00 €' },
+        { num: '12', name: 'Chicken-Wings-Teller', desc: '8 Stk. Chicken Wings, gemischtes Gemüse, arabisches Brot, Soße', price: '12,00 €' },
+        { num: '13', name: 'Falafel-Teller', desc: '8 Stk. Falafel, gemischter Salat, Soße', price: '9,00 €' },
+        { num: '14', name: 'Mix-Teller', desc: 'Chicken Wings, Chili Cheese, Chicken Nuggets, gemischter Salat, Soße', price: '11,00 €' },
+      ],
+
+      burgers: [
+        { num: '52', name: 'Chickenburger', desc: 'Burgersalat, Burgersauce, eingelegte Gurken, Tomaten, Zwiebeln', price: '12,50 €' },
+        { num: '53', name: 'Hamburger', desc: 'Burgersalat, Burgersauce, eingelegte Gurken, Tomaten, Zwiebeln', price: '12,50 €' },
+        { num: '54', name: 'Cheeseburger', desc: 'Käse, Burgersalat, Burgersauce, eingelegte Gurken, Tomaten, Zwiebeln', price: '12,50 €' },
+        { num: '55', name: 'Doppelburger', desc: '2x Fleisch, Burgersalat, Burgersauce, eingelegte Gurken, Tomaten, Zwiebeln', price: '16,00 €' },
+        { num: '56', name: 'Amerikanischer Burger', desc: 'Jalapeños, Burgersalat, Burgersauce, eingelegte Gurken, Tomaten, Zwiebeln', price: '12,50 €' },
+      ],
+
+      pizzas: [
+        { num: '15', name: 'Pizzabrot', desc: 'Olivenöl, Rosmarin', price: '4,50 €' },
+        { num: '16', name: 'Pizza Margherita', desc: 'Tomatensoße, Mozzarella, Basilikum', price: '8,50 €' },
+        { num: '17', name: 'Pizza Bufala', desc: 'Büffelmozzarella, frische Tomaten, Rucola', price: '11,00 €' },
+        { num: '18', name: 'Pizza Salami', desc: 'Tomatensoße, Mozzarella, Salami', price: '9,00 €' },
+        { num: '19', name: 'Pizza Schinken (Prosciutto)', desc: 'Tomatensoße, Mozzarella, Schinken', price: '9,00 €' },
+        { num: '20', name: 'Pizza Funghi', desc: 'Tomatensoße, Mozzarella, frische Champignons', price: '9,00 €' },
+        { num: '21', name: 'Pizza Salami Schinken', desc: 'Tomatensoße, Mozzarella, Salami, Schinken', price: '10,00 €' },
+        { num: '22', name: 'Pizza Hawaii', desc: 'Tomatensoße, Mozzarella, Schinken, Ananas', price: '10,00 €' },
+        { num: '23', name: 'Pizza Capricciosa', desc: 'Tomatensoße, Mozzarella, Schinken, Salami, Paprika, frische Champignons', price: '11,00 €' },
+        { num: '24', name: 'Pizza Peperoniwurst', desc: 'Tomatensoße, Mozzarella, Peperoniwurst', price: '9,00 €' },
+        { num: '25', name: 'Pizza Napoli', desc: 'Tomatensoße, Mozzarella, Sardellen, Oliven', price: '10,00 €' },
+        { num: '26', name: 'Pizza Vegetariana', desc: 'Tomatensoße, Mozzarella, Paprika, Pilze, Brokkoli, Oliven, frischer Knoblauch', price: '10,00 €' },
+        { num: '27', name: 'Pizza Boss', desc: 'Tomatensoße, Mozzarella, Salami, Schinken, frische Champignons, Ei', price: '12,00 €' },
+        { num: '28', name: 'Pizza Toscana', desc: 'Tomatensoße, Mozzarella, Salami, Schinken, Peperoniwurst, Zwiebeln, Pilze', price: '11,00 €' },
+        { num: '29', name: 'Pizza Mafia', desc: 'Tomatensoße, Mozzarella, Schinken, Peperoni, Zwiebeln, Knoblauch, Chili', price: '11,00 €' },
+        { num: '30', name: 'Pizza 4 Formaggi', desc: 'Mozzarella, Gorgonzola, Grana Padano, Schafskäse', price: '10,00 €' },
+        { num: '31', name: 'Pizza Brokkoli', desc: 'Mozzarella, Schinken, Knoblauch, Brokkoli, Sauce Hollandaise', price: '11,00 €' },
+        { num: '32', name: 'Pizza Tonno', desc: 'Tomatensoße, Mozzarella, Zwiebeln, Thunfisch, frischer Knoblauch', price: '10,00 €' },
+        { num: '33', name: 'Pizza Calabria', desc: 'Tomatensoße, Mozzarella, frische Champignons, Paprika, scharfe Salami', price: '10,50 €' },
+        { num: '34', name: 'Pizza Geflügel', desc: 'Tomatensoße, Mozzarella, Zwiebeln, Jalapeños, Geflügelstreifen', price: '10,00 €' },
+        { num: '35', name: 'Pizza Salmone', desc: 'Mozzarella, Rucola, frische Tomate, Lachs', price: '12,00 €' },
+        { num: '36', name: 'Pizza Rucola e Pomodorini', desc: 'Tomatensoße, Mozzarella, frische Champignons, frische Tomate, Rucola, Parmesan', price: '11,00 €' },
+        { num: '37', name: 'Pizza Brokkoli Hähnchen', desc: 'Mozzarella, Brokkoli, Hähnchen, Sauce Hollandaise', price: '11,00 €' },
+        { num: '38', name: 'Pizza Calzone', desc: 'Tomatensoße, Mozzarella, frische Champignons, Schinken, Salami', price: '10,00 €' },
+        { num: '39', name: 'Pizza Eisenach', desc: 'Käse, Paprika, Schawarmafleisch, Sauce Hollandaise', price: '12,00 €' },
+        { num: '40', name: "Pizza L'Arte della Pizza", desc: 'Mozzarella, Schawarmafleisch, Paprika, frischer Knoblauch, Spezialsoße', price: '11,00 €' },
+        { num: '41', name: 'Pizza Arrotolato Salmone', desc: 'Mozzarella, Lachs, Spinat, Rucola, frische Tomate', price: '12,00 €' },
+        { num: '42', name: 'Pizza Kebab', desc: 'Tomatensoße, Mozzarella, Kebabfleisch', price: '9,50 €' },
+        { num: '43', name: 'Pizza Kebab Spezial', desc: 'Tomatensoße, Mozzarella, Schawarmafleisch, Zwiebeln, Paprika, Pilze, frischer Knoblauch, Kebabfleisch', price: '10,50 €' },
+        { num: '44', name: 'Pizza Scampi', desc: 'Tomatensoße, Mozzarella, Scampi, frischer Knoblauch', price: '11,00 €' },
+        { num: '45', name: 'Pizza Meeresfrüchte', desc: 'Tomatensoße, Mozzarella, Meeresfrüchte, frischer Knoblauch', price: '11,00 €' },
+        { num: '46', name: 'Pizza Del Mare', desc: 'Tomatensoße, Mozzarella, Scampi, Thunfisch, Meeresfrüchte', price: '12,00 €' },
+        { num: '47', name: 'Pizza Julia', desc: 'Tomatensoße, Mozzarella, Brokkoli, frische Champignons, Paprika, Oliven', price: '10,50 €' },
+        { num: '48', name: 'Extrawünsche (Pizza)', desc: 'Zusätzliche Zutaten / Sonderwünsche je Pizza', price: '1,00 €' },
+      ],
+
+      pide: [
+        { num: '49', name: 'Pide mit Kebabfleisch', desc: 'mit Käse', price: '9,50 €' },
+        { num: '50', name: 'Pide mit Thunfisch', desc: 'mit Käse', price: '9,50 €' },
+        { num: '51', name: 'Pide Quattro Formaggi', desc: 'Pizzakäse, Mozzarella, Gorgonzola', price: '9,50 €' },
+      ],
+
+      pasta: [
+        { num: '63', name: 'Pasta Napoli', desc: 'Tomaten-Sahnesauce', price: '8,00 €' },
+        { num: '64', name: 'Pasta Vegetariana', desc: 'Brokkoli, Tomaten-Sahnesauce', price: '9,00 €' },
+        { num: '65', name: 'Pasta Salmone', desc: 'Lachs, Knoblauch, Sahnesauce', price: '10,50 €' },
+        { num: '66', name: 'Pasta Gorgonzola e Spinaci', desc: 'Sahne, Gorgonzola, Spinat', price: '9,50 €' },
+        { num: '67', name: 'Pasta Pomodoro', desc: 'Tomatensoße, Basilikum', price: '8,00 €' },
+        { num: '68', name: 'Pasta Carbonara', desc: 'Schinken-Sahne-Sauce', price: '9,00 €' },
+        { num: '69', name: 'Pasta Kebab', desc: 'Kebab-Hähnchenfleisch, Tomaten-Sahnesauce', price: '10,00 €' },
+        { num: '70', name: 'Pasta Spezial', desc: 'Kebab-Hähnchenfleisch, Hollandaise-Sahnesauce', price: '11,00 €' },
+        { num: '71', name: 'Pasta Pollo', desc: 'Hähnchenstreifen, Hollandaise-Sahnesauce', price: '11,00 €' },
+        { num: '72', name: 'Pasta Tonno', desc: 'Thunfisch, Jalapeños, Tomaten-Sahnesauce', price: '11,00 €' },
+        { num: '73', name: 'Pasta Frutti di Mare', desc: 'Meeresfrüchte, Tomaten-Sahnesauce', price: '11,00 €' },
+      ],
+
+      schnitzel: [
+        { num: '74', name: 'Schnitzel Wiener Art', desc: 'mit Pommes frites und Beilagensalat', price: '8,50 €' },
+        { num: '75', name: 'Rahmschnitzel', desc: 'Rahmsauce • mit Pommes frites & Beilagensalat', price: '10,00 €' },
+        { num: '76', name: 'Jägerschnitzel', desc: 'Jägersauce • mit Pommes frites & Beilagensalat', price: '10,00 €' },
+        { num: '77', name: 'Gorgonzola-Schnitzel', desc: 'Gorgonzolasauce • mit Pommes frites & Beilagensalat', price: '11,00 €' },
+        { num: '78', name: 'Sahneschnitzel', desc: 'Sahne, 4 Käsesorten • mit Pommes frites & Beilagensalat', price: '12,00 €' },
+        { num: '79', name: 'Zigeunerschnitzel', desc: 'Paprika, Pilze, Zwiebeln, Tomatensauce • mit Pommes & Salat', price: '11,00 €' },
+        { num: '80', name: 'Hawaii-Schnitzel', desc: 'Schinken, Ananas, Sahnesauce • mit Pommes & Salat', price: '10,00 €' },
+        { num: '81', name: 'Mexikanisches Schnitzel', desc: 'mit Dönerfleisch überbacken • mit Pommes & Salat', price: '12,00 €' },
+      ],
+
+      toast: [
+        { num: '82', name: 'Toast', desc: 'Käse, wahlweise Salami oder Schinken', price: '5,00 €' },
+      ],
+
+      fingerfood: [
+        { num: '83', name: 'Pommes frites', desc: 'Knusprige Pommes', price: 'Klein: 4,00 € / Groß: 5,00 €' },
+        { num: '84', name: 'Chicken Nuggets', desc: 'Knusprige Nuggets', price: '6 Stk.: 6,00 € / 10 Stk.: 8,00 €' },
+        { num: '85', name: 'Chili Cheese Nuggets', desc: 'Pikante Käse-Nuggets', price: '6 Stk.: 4,50 € / 10 Stk.: 6,50 €' },
+        { num: '86', name: 'Mozzarella Sticks', desc: 'Goldbraun gebacken', price: '6 Stk.: 5,00 € / 10 Stk.: 8,00 €' },
+        { num: '87', name: 'Chicken Wings', desc: 'Würzige Wings', price: '6 Stk.: 6,00 € / 10 Stk.: 9,00 €' },
+      ],
+
+      lahmacun: [
+        { num: '88', name: 'Lahmacun mit Kebab-Hähnchenfleisch', desc: 'gemischter Salat, Soße', price: '9,00 €' },
+        { num: '89', name: 'Lahmacun Vegetarisch', desc: 'gemischter Salat, Soße', price: '7,50 €' },
+      ],
+
+      boxen: [
+        { num: '90', name: 'Dönerbox', desc: 'Dönerfleisch, Pommes frites, Soße', price: '6,50 €' },
+        { num: '91', name: 'Chickenbox', desc: 'Hähnchenfleisch, Pommes frites, Soße', price: '6,50 €' },
+      ],
+
+      desserts: [
+        { num: '92', name: 'Tiramisù', desc: 'Klassisches italienisches Dessert', price: '4,00 €' },
+        { num: '93', name: 'Panna Cotta', desc: 'Feines Sahnedessert', price: '4,00 €' },
+        { num: '94', name: 'Arrotolato Nutella', desc: 'Teigrolle mit Nutella', price: '10,00 €' },
+        { num: '95', name: 'Pizza Nutella', desc: 'Süße Pizza mit Nutella', price: '10,00 €' },
+      ],
+
+      getraenke: [
+        { num: '96', name: 'Dose (0,33 l)', desc: 'Cola, Fanta, Sprite, Ice Tea, Ayran u. a.', price: '2,50 €' },
+        { num: '97', name: 'Flasche groß (1,0 l)', desc: 'Erfrischende Getränke in der großen Flasche', price: '3,50 €' },
+        { num: '98', name: 'Kaffee', desc: 'Frisch zubereitet', price: '1,50 €' },
+        { num: '99', name: 'Tee', desc: 'Heiß serviert', price: '1,50 €' },
+      ],
+    };
+
+    // =========================================================================
+    // KATEGORIEN (max = Gerichte pro Bildschirm; mehr → automatisch mehrere Seiten)
+    // =========================================================================
+    const PER_PAGE = 8;
+    const CATEGORIES = [
+      { id: 'yufka',     short: 'Yufka & Rollen',  title: 'Yufka & Rollen',  subtitle: 'Frisch gerollt nach Wahl',                  range: 'Nr. 01–06', items: MENU_DATA.yufkaAndRollen },
+      { id: 'teller',    short: 'Teller',          title: 'Tellergerichte',  subtitle: 'Mit Beilagen und Soße',                     range: 'Nr. 07–14', items: MENU_DATA.tellergerichte },
+      { id: 'burger',    short: 'Burger',          title: 'Burger',          subtitle: 'Alle Burger mit Pommes frites',             range: 'Nr. 52–56', items: MENU_DATA.burgers },
+      { id: 'pizza',     short: 'Pizza',           title: 'Pizza',           subtitle: 'Ofenfrisch · Extrawünsche (Nr. 48) je 1,00 €', range: 'Nr. 15–47', items: MENU_DATA.pizzas.filter(i => i.num !== '48') },
+      { id: 'pide',      short: 'Pide',            title: 'Pide',            subtitle: 'Frisch aus dem Ofen',                       range: 'Nr. 49–51', items: MENU_DATA.pide },
+      { id: 'pasta',     short: 'Pasta',           title: 'Pasta',           subtitle: 'Mit Spaghetti oder Rigatoni',               range: 'Nr. 63–73', items: MENU_DATA.pasta },
+      { id: 'schnitzel', short: 'Schnitzel',       title: 'Schnitzel',       subtitle: 'Mit Pommes frites und Beilagensalat',       range: 'Nr. 74–81', items: MENU_DATA.schnitzel },
+      { id: 'toast',     short: 'Toast & Boxen',   title: 'Toast, Lahmacun & Boxen', subtitle: 'Schnell und herzhaft',              range: 'Nr. 82, 88–91', items: [...MENU_DATA.toast, ...MENU_DATA.lahmacun, ...MENU_DATA.boxen] },
+      { id: 'finger',    short: 'Fingerfood',      title: 'Fingerfood & Beilagen', subtitle: 'Klein oder groß, 6 oder 10 Stück',    range: 'Nr. 83–87', items: MENU_DATA.fingerfood },
+      { id: 'dessert',   short: 'Desserts',        title: 'Desserts',        subtitle: 'Süßes zum Abschluss',                       range: 'Nr. 92–95', items: MENU_DATA.desserts, hot: false },
+      { id: 'drinks',    short: 'Getränke',        title: 'Getränke',        subtitle: 'Kalt und heiß',                             range: 'Nr. 96–99', items: MENU_DATA.getraenke, hot: false },
+    ];
+
+    // Lange Kategorien gleichmäßig auf Seiten verteilen (z. B. 33 Pizzen → 6, 6, 6, 6, 5, 4)
+    const SCREENS = [];
+    CATEGORIES.forEach(cat => {
+      const n = cat.items.length;
+      const pages = Math.ceil(n / PER_PAGE);
+      let start = 0;
+      for (let p = 0; p < pages; p++) {
+        const size = Math.floor(n / pages) + (p < n % pages ? 1 : 0);
+        SCREENS.push({ cat, page: p + 1, pages, items: cat.items.slice(start, start + size) });
+        start += size;
+      }
+    });
+
+
+    // =========================================================================
+    // RENDER
+    // =========================================================================
+    function scaleFor(n) { const rows = Math.ceil(n / 2); return { 1: 1.6, 2: 1.5, 3: 1.4, 4: 1.3 }[rows] || 1.2; }
+
+    function renderPrice(price) {
+      return String(price).split(' / ').map(p => `<small>${p}</small>`).join('');
+    }
+
+    function renderRow(item) {
+      const multi = String(item.price).includes(' / ');
+      return `
+        <div class="row">
+          <span class="no">${item.num}</span>
+          <div class="txt">
+            <span class="name">${item.name}</span>
+            ${item.desc ? `<span class="desc">${item.desc}</span>` : ''}
+          </div>
+          <span class="price">${multi ? renderPrice(item.price) : item.price}</span>
+        </div>`;
+    }
+
+    function buildScreen({ cat, page, pages, items }) {
+      const dots = pages > 1
+        ? `<span class="dots" aria-hidden="true">${Array.from({ length: pages }, (_, i) => `<i class="${i + 1 === page ? 'on' : ''}"></i>`).join('')}</span>`
+        : '';
+      return `
+        <section class="panel">
+          <div class="head">
+            <h1 class="title">${cat.title}</h1>
+            <p class="subtitle">${cat.subtitle}</p>
+            <p class="range"><strong>${cat.range}</strong>${pages > 1 ? ` &nbsp;·&nbsp; Seite ${page} von ${pages}${dots}` : ''}</p>
+          </div>
+          <div class="list" style="--s:${scaleFor(items.length)}; --rows:${Math.ceil(items.length / 2)}">
+            ${items.map(renderRow).join('')}
+          </div>
+        </section>`;
+    }
+
+    // =========================================================================
+    // BILDSCHIRM-WECHSEL, AUTO-ZYKLUS & HERVORHEBUNG
+    // Der rote Preis wandert gleichmäßig durch die Gerichte der Seite.
+    // =========================================================================
+    let currentIndex = 0;
+    function cycleMs() { return Math.max(9000, SCREENS[currentIndex].items.length * 1600); }
+    let isAutoCycle = true;
+    let cycleStartTime = performance.now();
+    let elapsedBeforePause = 0;
+    let highlighted = -1;
+
+    function setHighlight(i) {
+      const rows = document.querySelectorAll('#view .row');
+      if (i === highlighted) return;
+      highlighted = i;
+      rows.forEach((r, idx) => r.classList.toggle('on', idx === i));
+    }
+
+    function buildTabs() {
+      document.getElementById('tabs').innerHTML = CATEGORIES.map(cat =>
+        `<button class="cat" data-cat="${cat.id}" onclick="goToCategory('${cat.id}')">${cat.short}</button>`
+      ).join('');
+    }
+
+    function updateTabs() {
+      const activeId = SCREENS[currentIndex].cat.id;
+      document.querySelectorAll('.cat').forEach(btn => {
+        const active = btn.dataset.cat === activeId;
+        btn.setAttribute('aria-current', active ? 'true' : 'false');
+        if (active) btn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      });
+    }
+
+    function goToCategory(id) {
+      const idx = SCREENS.findIndex(s => s.cat.id === id);
+      if (idx >= 0) switchScreen(idx);
+    }
+
+    function switchScreen(index) {
+      if (index < 0) index = SCREENS.length - 1;
+      if (index >= SCREENS.length) index = 0;
+      currentIndex = index;
+      updateTabs();
+
+      const view = document.getElementById('view');
+      view.classList.remove('enter');
+      void view.offsetWidth;
+      view.innerHTML = buildScreen(SCREENS[currentIndex]);
+      view.classList.add('enter');
+
+      highlighted = -1;
+      setHighlight(0);
+      elapsedBeforePause = 0;
+      cycleStartTime = performance.now();
+      document.getElementById('progress').style.width = '0%';
+    }
+
+    function toggleAutoCycle() {
+      const btn = document.getElementById('autoBtn');
+      if (isAutoCycle) {
+        isAutoCycle = false;
+        elapsedBeforePause += performance.now() - cycleStartTime;
+        btn.textContent = 'Weiter';
+        showToast('Auto-Wechsel pausiert');
+      } else {
+        isAutoCycle = true;
+        cycleStartTime = performance.now();
+        btn.textContent = 'Pause';
+        showToast('Auto-Wechsel läuft');
+      }
+    }
+
+    function tick(now) {
+      if (isAutoCycle) {
+        const elapsed = elapsedBeforePause + (now - cycleStartTime);
+        document.getElementById('progress').style.width = Math.min(100, (elapsed / cycleMs()) * 100) + '%';
+        const n = SCREENS[currentIndex].items.length;
+        setHighlight(Math.min(n - 1, Math.floor((elapsed / cycleMs()) * n)));
+        if (elapsed >= cycleMs()) switchScreen(currentIndex + 1);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen()
+          .then(() => showToast('Vollbild aktiv (Esc zum Beenden)'))
+          .catch(() => showToast('Vollbild ist hier nicht verfügbar'));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // =========================================================================
+    // ÖFFNUNGSSTATUS
+    // =========================================================================
+    function updateStatus() {
+      const el = document.getElementById('status');
+      const now = new Date();
+      const day = now.getDay();
+      const m = now.getHours() * 60 + now.getMinutes();
+      let open = false;
+      if (day === 1 || day === 3) open = m >= 720;
+      else if (day === 4 || day === 5 || day === 6) open = m >= 720 || m < 120;
+      else if (day === 0) open = m >= 840;
+      el.textContent = open ? 'Jetzt geöffnet' : (day === 2 ? 'Heute Ruhetag' : 'Geschlossen');
+      el.className = 'status ' + (open ? 'open' : 'closed');
+    }
+
+    // =========================================================================
+    // HINTERGRUNDFARBE (Taste T oder Button "Farbe")
+    // =========================================================================
+    const THEMES = ['ofen', 'wine', 'basil', 'navy'];
+    const THEME_NAMES = { ofen: 'Schwarz-Rot', wine: 'Weinrot', basil: 'Basilikum-Grün', navy: 'Nachtblau' };
+    function applyTheme(name) {
+      document.documentElement.setAttribute('data-theme', name);
+      try { localStorage.setItem('menuTheme2', name); } catch (e) {}
+    }
+    function nextTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'ofen';
+      const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      applyTheme(next);
+      showToast('Hintergrund: ' + THEME_NAMES[next]);
+    }
+    (function initTheme() {
+      let saved = 'ofen';
+      try { saved = localStorage.getItem('menuTheme2') || 'ofen'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', THEMES.includes(saved) ? saved : 'ofen');
+    })();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 't' || e.key === 'T') nextTheme();
+      else if (e.key === 'ArrowRight') switchScreen(currentIndex + 1);
+      else if (e.key === 'ArrowLeft') switchScreen(currentIndex - 1);
+      else if (e.code === 'Space') { e.preventDefault(); toggleAutoCycle(); }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      buildTabs();
+      switchScreen(0);
+      updateStatus();
+      setInterval(updateStatus, 60000);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
